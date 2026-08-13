@@ -1,4 +1,4 @@
-package com.example.demo;
+package com.game2048.view;
 
 import javafx.event.EventHandler;
 import javafx.scene.Group;
