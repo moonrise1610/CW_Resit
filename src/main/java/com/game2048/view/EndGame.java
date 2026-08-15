@@ -34,7 +34,7 @@ public class EndGame {
         fullBackdrop.setFill(Color.rgb(250, 248, 239));
 
         // Center card
-        Rectangle card = new Rectangle(500, 380);
+        Rectangle card = new Rectangle(520, 390);
         card.setFill(Color.rgb(238, 228, 218, 0.98));
         card.setArcWidth(20);
         card.setArcHeight(20);
@@ -52,17 +52,24 @@ public class EndGame {
         scoreValue.setFill(Color.rgb(119, 110, 101));
 
         Button tryAgainBtn = new Button("Try Again");
-        styleButton(tryAgainBtn, "#8f7a66", 140, 44);
+        styleButton(tryAgainBtn, "#8f7a66", 130, 44);
         tryAgainBtn.setOnAction(e -> {
             root.getChildren().clear();
             MainBridge.restartToGame(primaryStage);
         });
 
+        Button homeBtn = new Button("Home");
+        styleButton(homeBtn, "#bbada0", 110, 44);
+        homeBtn.setOnAction(e -> {
+            root.getChildren().clear();
+            MainBridge.returnToWelcome(primaryStage);
+        });
+
         Button quitBtn = new Button("Quit");
-        styleButton(quitBtn, "#e76f51", 120, 44);
+        styleButton(quitBtn, "#e76f51", 100, 44);
         quitBtn.setOnAction(e -> primaryStage.close());
 
-        HBox buttonBox = new HBox(15, tryAgainBtn, quitBtn);
+        HBox buttonBox = new HBox(12, tryAgainBtn, homeBtn, quitBtn);
         buttonBox.setAlignment(Pos.CENTER);
 
         VBox contentBox = new VBox(20, titleText, scoreLabel, scoreValue, buttonBox);
@@ -78,12 +85,10 @@ public class EndGame {
     }
 
     public void showWinOverlay(Group root, Runnable onKeepPlaying, Runnable onRestart, Stage primaryStage) {
-        // Full screen backdrop
         Rectangle fullBackdrop = new Rectangle(900, 900);
         fullBackdrop.setFill(Color.rgb(250, 248, 239, 0.90));
 
-        // Center card
-        Rectangle card = new Rectangle(520, 400);
+        Rectangle card = new Rectangle(540, 410);
         card.setFill(Color.rgb(237, 194, 46, 0.95));
         card.setArcWidth(20);
         card.setArcHeight(20);
@@ -97,13 +102,16 @@ public class EndGame {
         subText.setFill(Color.WHITE);
 
         Button keepPlayingBtn = new Button("Keep Going");
-        styleButton(keepPlayingBtn, "#8f7a66", 140, 44);
+        styleButton(keepPlayingBtn, "#8f7a66", 120, 44);
 
         Button restartBtn = new Button("Restart");
-        styleButton(restartBtn, "#bbada0", 130, 44);
+        styleButton(restartBtn, "#bbada0", 110, 44);
+
+        Button homeBtn = new Button("Home");
+        styleButton(homeBtn, "#bbada0", 100, 44);
 
         Button quitBtn = new Button("Quit");
-        styleButton(quitBtn, "#e76f51", 110, 44);
+        styleButton(quitBtn, "#e76f51", 90, 44);
         quitBtn.setOnAction(e -> primaryStage.close());
 
         StackPane winDialog = new StackPane();
@@ -118,7 +126,12 @@ public class EndGame {
             onRestart.run();
         });
 
-        HBox btnRow = new HBox(15, keepPlayingBtn, restartBtn, quitBtn);
+        homeBtn.setOnAction(e -> {
+            root.getChildren().remove(winDialog);
+            MainBridge.returnToWelcome(primaryStage);
+        });
+
+        HBox btnRow = new HBox(10, keepPlayingBtn, restartBtn, homeBtn, quitBtn);
         btnRow.setAlignment(Pos.CENTER);
 
         VBox winContent = new VBox(22, winTitle, subText, btnRow);
@@ -137,7 +150,7 @@ public class EndGame {
     private void styleButton(Button btn, String bgColor, double width, double height) {
         btn.setPrefWidth(width);
         btn.setPrefHeight(height);
-        btn.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        btn.setFont(Font.font("Arial", FontWeight.BOLD, 15));
         btn.setTextFill(Color.WHITE);
         btn.setFocusTraversable(false);
         btn.setStyle("-fx-background-color: " + bgColor + "; -fx-background-radius: 8px; -fx-cursor: hand;");

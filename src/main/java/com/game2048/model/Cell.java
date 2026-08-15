@@ -2,10 +2,12 @@ package com.game2048.model;
 
 import com.game2048.view.GameScene;
 import com.game2048.view.TextMaker;
+import javafx.animation.ScaleTransition;
 import javafx.scene.Group;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
+import javafx.util.Duration;
 
 public class Cell {
     private final Rectangle rectangle;
@@ -46,6 +48,17 @@ public class Cell {
             root.getChildren().remove(this.textClass);
         }
         this.textClass = text;
+
+        if (text != null && !"0".equals(text.getText())) {
+            if (!root.getChildren().contains(text)) {
+                root.getChildren().add(text);
+            }
+            setColorByNumber(getNumber());
+            TextMaker.updateTextFormatting(this.textClass, this.textClass.getText(), getX(), getY(), getScale());
+            playSpawnAnimation();
+        } else {
+            setColorByNumber(0);
+        }
     }
 
     public void changeCell(Cell targetCell) {
@@ -71,14 +84,54 @@ public class Cell {
     public void adder(Cell targetCell) {
         int sum = targetCell.getNumber() + this.getNumber();
 
+        // Update destination tile
         targetCell.getTextClass().setText(String.valueOf(sum));
         TextMaker.updateTextFormatting(targetCell.getTextClass(), String.valueOf(sum), targetCell.getX(), targetCell.getY(), targetCell.getScale());
         targetCell.setColorByNumber(sum);
+        targetCell.playMergeAnimation();
 
-        //clear cell
+        // Clear source tile
         this.textClass.setText("0");
         root.getChildren().remove(this.textClass);
         this.setColorByNumber(0);
+    }
+
+    public void playSpawnAnimation() {
+        ScaleTransition stRect = new ScaleTransition(Duration.millis(120), rectangle);
+        stRect.setFromX(0.2);
+        stRect.setFromY(0.2);
+        stRect.setToX(1.0);
+        stRect.setToY(1.0);
+
+        ScaleTransition stText = new ScaleTransition(Duration.millis(120), textClass);
+        stText.setFromX(0.2);
+        stText.setFromY(0.2);
+        stText.setToX(1.0);
+        stText.setToY(1.0);
+
+        stRect.play();
+        stText.play();
+    }
+
+    public void playMergeAnimation() {
+        ScaleTransition stRect = new ScaleTransition(Duration.millis(100), rectangle);
+        stRect.setFromX(1.0);
+        stRect.setFromY(1.0);
+        stRect.setToX(1.15);
+        stRect.setToY(1.15);
+        stRect.setAutoReverse(true);
+        stRect.setCycleCount(2);
+
+        ScaleTransition stText = new ScaleTransition(Duration.millis(100), textClass);
+        stText.setFromX(1.0);
+        stText.setFromY(1.0);
+        stText.setToX(1.15);
+        stText.setToY(1.15);
+        stText.setAutoReverse(true);
+        stText.setCycleCount(2);
+
+        stRect.play();
+        stText.play();
     }
 
     public void setColorByNumber(int number) {
@@ -87,7 +140,7 @@ public class Cell {
 
     public static Color getTileColor(int number) {
         return switch (number) {
-            case 0 -> Color.rgb(205, 193, 180, 0.4);
+            case 0 -> Color.rgb(205, 193, 180);
             case 2 -> Color.rgb(255, 235, 204);
             case 4 -> Color.rgb(237, 224, 200);
             case 8 -> Color.rgb(242, 177, 121);

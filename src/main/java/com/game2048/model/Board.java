@@ -4,6 +4,8 @@ import com.game2048.view.TextMaker;
 import javafx.scene.Group;
 import javafx.scene.text.Text;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class Board {
@@ -13,6 +15,7 @@ public class Board {
     private static double length = (HEIGHT - ((n + 1) * DISTANCE_BETWEEN_CELLS)) / (double) n;
 
     private final Cell[][] cells = new Cell[n][n];
+    private final Random random = new Random();
     private long score = 0;
     private boolean won = false;
 
@@ -99,49 +102,24 @@ public class Board {
     }
 
     public void randomFillNumber(Group root) {
-        Cell[][] emptyCells = new Cell[n][n];
-        int a = 0, b = 0;
-        int aForBound = 0, bForBound = 0;
-
-        outer:
+        List<Cell> emptyList = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 if (cells[i][j].getNumber() == 0) {
-                    emptyCells[a][b] = cells[i][j];
-                    if (b < n - 1) {
-                        bForBound = b;
-                        b++;
-                    } else {
-                        aForBound = a;
-                        a++;
-                        b = 0;
-                        if (a == n) break outer;
-                    }
+                    emptyList.add(cells[i][j]);
                 }
             }
         }
 
-        if (aForBound == 0 && bForBound == 0 && emptyCells[0][0] == null) {
+        if (emptyList.isEmpty()) {
             return;
         }
 
-        Random random = new Random();
-        boolean putTwo = random.nextInt() % 2 != 0;
-        int xCell = random.nextInt(aForBound + 1);
-        int yCell = random.nextInt(bForBound + 1);
+        Cell target = emptyList.get(random.nextInt(emptyList.size()));
+        String numberString = (random.nextInt(10) == 0) ? "4" : "2"; // 90% chance of 2, 10% chance of 4
 
-        Text text;
-        if (putTwo) {
-            text = TextMaker.getSingleInstance().madeText("2", emptyCells[xCell][yCell].getX(), emptyCells[xCell][yCell].getY(), root);
-            emptyCells[xCell][yCell].setTextClass(text);
-            root.getChildren().add(text);
-            emptyCells[xCell][yCell].setColorByNumber(2);
-        } else {
-            text = TextMaker.getSingleInstance().madeText("4", emptyCells[xCell][yCell].getX(), emptyCells[xCell][yCell].getY(), root);
-            emptyCells[xCell][yCell].setTextClass(text);
-            root.getChildren().add(text);
-            emptyCells[xCell][yCell].setColorByNumber(4);
-        }
+        Text text = TextMaker.getSingleInstance().madeText(numberString, target.getX(), target.getY(), root);
+        target.setTextClass(text);
     }
 
     public int haveEmptyCell() {

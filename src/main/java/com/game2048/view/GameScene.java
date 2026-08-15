@@ -1,6 +1,7 @@
 package com.game2048.view;
 
 import com.game2048.model.Board;
+import com.game2048.model.ScoreManager;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Scene;
@@ -20,6 +21,7 @@ import javafx.stage.Stage;
 public class GameScene {
     private final Board board = new Board();
     private Text scoreValueText;
+    private Text highScoreValueText;
     private boolean isPaused = false;
     private StackPane pauseOverlay;
     private Button pauseButton;
@@ -39,47 +41,80 @@ public class GameScene {
         createControlButtons(root);
         createPauseOverlay(root, primaryStage);
 
-        gameScene.addEventHandler(KeyEvent.KEY_PRESSED, event -> handleKeyPress(event, root, primaryStage, endGameScene, endGameRoot));
+        gameScene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            handleKeyPress(event, root, primaryStage, endGameScene, endGameRoot);
+            event.consume();
+        });
     }
 
     private void createScoreBoard(Group root) {
         double boardWidth = Board.getLength() * Board.getN();
         double panelX = boardWidth + 80;
-        double panelY = 80;
+        double boxWidth = 140;
+        double boxHeight = 75;
 
-        Rectangle scoreBox = new Rectangle(panelX, panelY, 140, 80);
+        //highest score
+        double bestY = 40;
+        Rectangle bestBox = new Rectangle(panelX, bestY, boxWidth, boxHeight);
+        bestBox.setArcWidth(15);
+        bestBox.setArcHeight(15);
+        bestBox.setFill(Color.rgb(237, 194, 46));
+
+        Text bestTitle = new Text("BEST");
+        bestTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        bestTitle.setFill(Color.rgb(238, 228, 218));
+
+        highScoreValueText = new Text(String.valueOf(ScoreManager.getHighScore()));
+        highScoreValueText.setFont(Font.font("Arial", FontWeight.BOLD, 22));
+        highScoreValueText.setFill(Color.WHITE);
+
+        VBox bestContent = new VBox(4, bestTitle, highScoreValueText);
+        bestContent.setAlignment(Pos.CENTER);
+
+        StackPane bestPane = new StackPane(bestBox, bestContent);
+        bestPane.setLayoutX(panelX);
+        bestPane.setLayoutY(bestY);
+        root.getChildren().add(bestPane);
+
+        //current score
+        double scoreY = 130;
+        Rectangle scoreBox = new Rectangle(panelX, scoreY, boxWidth, boxHeight);
         scoreBox.setArcWidth(15);
         scoreBox.setArcHeight(15);
         scoreBox.setFill(Color.rgb(187, 173, 160));
-        root.getChildren().add(scoreBox);
 
         Text scoreTitle = new Text("SCORE");
-        scoreTitle.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        scoreTitle.setFont(Font.font("Arial", FontWeight.BOLD, 14));
         scoreTitle.setFill(Color.rgb(238, 228, 218));
-        scoreTitle.relocate(panelX + 40, panelY + 12);
-        root.getChildren().add(scoreTitle);
 
         scoreValueText = new Text("0");
         scoreValueText.setFont(Font.font("Arial", FontWeight.BOLD, 22));
         scoreValueText.setFill(Color.WHITE);
-        scoreValueText.relocate(panelX + 55, panelY + 40);
-        root.getChildren().add(scoreValueText);
+
+        VBox scoreContent = new VBox(4, scoreTitle, scoreValueText);
+        scoreContent.setAlignment(Pos.CENTER);
+
+        StackPane scorePane = new StackPane(scoreBox, scoreContent);
+        scorePane.setLayoutX(panelX);
+        scorePane.setLayoutY(scoreY);
+        root.getChildren().add(scorePane);
     }
 
     private void createControlButtons(Group root) {
         double boardWidth = Board.getLength() * Board.getN();
         double panelX = boardWidth + 80;
 
-        VBox buttonBox = new VBox(15);
-        buttonBox.setLayoutX(panelX);
-        buttonBox.setLayoutY(190);
+        // Smaller, centered button layout
+        VBox buttonBox = new VBox(12);
+        buttonBox.setLayoutX(panelX + 15);
+        buttonBox.setLayoutY(225);
 
         Button restartBtn = new Button("Restart");
-        styleButton(restartBtn, "#bbada0", 140, 40);
+        styleButton(restartBtn, "#bbada0", 110, 34);
         restartBtn.setOnAction(e -> handleRestart(root));
 
         pauseButton = new Button("Pause");
-        styleButton(pauseButton, "#8f7a66", 140, 40);
+        styleButton(pauseButton, "#8f7a66", 110, 34);
         pauseButton.setOnAction(e -> togglePause());
 
         buttonBox.getChildren().addAll(restartBtn, pauseButton);
@@ -87,12 +122,10 @@ public class GameScene {
     }
 
     private void createPauseOverlay(Group root, Stage primaryStage) {
-        // Full screen backdrop
         Rectangle fullBackdrop = new Rectangle(900, 900);
         fullBackdrop.setFill(Color.rgb(250, 248, 239, 0.90));
 
-        // Center card
-        Rectangle card = new Rectangle(500, 380);
+        Rectangle card = new Rectangle(540, 390);
         card.setFill(Color.rgb(238, 228, 218, 0.98));
         card.setArcWidth(20);
         card.setArcHeight(20);
@@ -110,18 +143,25 @@ public class GameScene {
         pauseScoreValue.setFill(Color.rgb(119, 110, 101));
 
         Button resumeBtn = new Button("Resume");
-        styleButton(resumeBtn, "#8f7a66", 130, 44);
+        styleButton(resumeBtn, "#8f7a66", 110, 44);
         resumeBtn.setOnAction(e -> togglePause());
 
         Button restartBtn = new Button("Restart");
-        styleButton(restartBtn, "#bbada0", 130, 44);
+        styleButton(restartBtn, "#bbada0", 110, 44);
         restartBtn.setOnAction(e -> handleRestart(root));
 
+        Button homeBtn = new Button("Home");
+        styleButton(homeBtn, "#bbada0", 100, 44);
+        homeBtn.setOnAction(e -> {
+            togglePause();
+            MainBridge.returnToWelcome(primaryStage);
+        });
+
         Button quitBtn = new Button("Quit");
-        styleButton(quitBtn, "#e76f51", 110, 44);
+        styleButton(quitBtn, "#e76f51", 90, 44);
         quitBtn.setOnAction(e -> primaryStage.close());
 
-        HBox buttonRow = new HBox(15, resumeBtn, restartBtn, quitBtn);
+        HBox buttonRow = new HBox(10, resumeBtn, restartBtn, homeBtn, quitBtn);
         buttonRow.setAlignment(Pos.CENTER);
 
         VBox contentBox = new VBox(20, pauseTitle, scoreLabel, pauseScoreValue, buttonRow);
@@ -142,7 +182,7 @@ public class GameScene {
     private void styleButton(Button btn, String bgColor, double width, double height) {
         btn.setPrefWidth(width);
         btn.setPrefHeight(height);
-        btn.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        btn.setFont(Font.font("Arial", FontWeight.BOLD, 14));
         btn.setTextFill(Color.WHITE);
         btn.setFocusTraversable(false);
         btn.setStyle("-fx-background-color: " + bgColor + "; -fx-background-radius: 8px; -fx-cursor: hand;");
@@ -152,7 +192,7 @@ public class GameScene {
         isPaused = !isPaused;
         if (isPaused) {
             pauseScoreValue.setText(String.valueOf(board.getScore()));
-            pauseOverlay.toFront(); // Places overlay above all tile numbers
+            pauseOverlay.toFront();
         }
         pauseOverlay.setVisible(isPaused);
         pauseButton.setText(isPaused ? "Resume" : "Pause");
@@ -164,22 +204,24 @@ public class GameScene {
         }
         board.restartGame(root);
         scoreValueText.setText("0");
+        highScoreValueText.setText(String.valueOf(ScoreManager.getHighScore()));
     }
 
     private void handleKeyPress(KeyEvent event, Group root, Stage primaryStage, Scene endGameScene, Group endGameRoot) {
+        KeyCode code = event.getCode();
+
         if (isPaused) {
-            if (event.getCode() == KeyCode.P || event.getCode() == KeyCode.ESCAPE) {
+            if (code == KeyCode.P || code == KeyCode.ESCAPE) {
                 togglePause();
             }
             return;
         }
 
-        if (event.getCode() == KeyCode.P || event.getCode() == KeyCode.ESCAPE) {
+        if (code == KeyCode.P || code == KeyCode.ESCAPE) {
             togglePause();
             return;
         }
 
-        KeyCode code = event.getCode();
         boolean moved = false;
 
         if (code == KeyCode.DOWN || code == KeyCode.S) {
@@ -201,7 +243,11 @@ public class GameScene {
         }
 
         board.sumCellNumbersToScore();
-        scoreValueText.setText(String.valueOf(board.getScore()));
+        long currentScore = board.getScore();
+        scoreValueText.setText(String.valueOf(currentScore));
+
+        ScoreManager.checkAndSetHighScore(currentScore);
+        highScoreValueText.setText(String.valueOf(ScoreManager.getHighScore()));
 
         // Check for 2048 Victory
         if (!board.isWon() && board.hasReached2048()) {
