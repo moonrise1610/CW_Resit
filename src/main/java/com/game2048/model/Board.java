@@ -48,6 +48,22 @@ public class Board {
         this.score = 0;
     }
 
+    public void restartGame(Group root) {
+        //restart cells to 0
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (cells[i][j].getTextClass() != null) {
+                    root.getChildren().remove(cells[i][j].getTextClass());
+                    cells[i][j].getTextClass().setText("0");
+                }
+                cells[i][j].setColorByNumber(0);
+                cells[i][j].setModify(false);
+            }
+        }
+        resetScore();
+        randomFillNumber(root);
+        randomFillNumber(root);
+    }
     public void initializeBoard(Group root) {
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
@@ -55,6 +71,9 @@ public class Board {
                         (i) * length + (i + 1) * DISTANCE_BETWEEN_CELLS, length, root);
             }
         }
+        resetScore();
+        randomFillNumber(root);
+        randomFillNumber(root);
     }
 
     public void randomFillNumber(Group root) {

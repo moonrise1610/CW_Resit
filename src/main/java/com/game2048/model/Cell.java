@@ -88,7 +88,7 @@ public class Cell {
     public static Color getTileColor(int number) {
         return switch (number) {
             case 0 -> Color.rgb(205, 193, 180, 0.4);
-            case 2 -> Color.rgb(238, 228, 218);
+            case 2 -> Color.rgb(255, 235, 204);
             case 4 -> Color.rgb(237, 224, 200);
             case 8 -> Color.rgb(242, 177, 121);
             case 16 -> Color.rgb(245, 149, 99);
