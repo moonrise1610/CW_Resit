@@ -40,6 +40,10 @@ public class Board {
         return score;
     }
 
+    public void setScore(long score) {
+        this.score = score;
+    }
+
     public void resetScore() {
         this.score = 0;
     }
