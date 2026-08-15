@@ -14,6 +14,7 @@ public class Board {
 
     private final Cell[][] cells = new Cell[n][n];
     private long score = 0;
+    private boolean won = false;
 
     public static void setN(int number) {
         n = number;
@@ -48,8 +49,26 @@ public class Board {
         this.score = 0;
     }
 
+    public boolean isWon() {
+        return won;
+    }
+
+    public void setWon(boolean won) {
+        this.won = won;
+    }
+
+    public boolean hasReached2048() {
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (cells[i][j].getNumber() >= 2048) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public void restartGame(Group root) {
-        //restart cells to 0
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 if (cells[i][j].getTextClass() != null) {
@@ -61,9 +80,11 @@ public class Board {
             }
         }
         resetScore();
+        this.won = false;
         randomFillNumber(root);
         randomFillNumber(root);
     }
+
     public void initializeBoard(Group root) {
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
@@ -72,6 +93,7 @@ public class Board {
             }
         }
         resetScore();
+        this.won = false;
         randomFillNumber(root);
         randomFillNumber(root);
     }
@@ -89,7 +111,7 @@ public class Board {
                     if (b < n - 1) {
                         bForBound = b;
                         b++;
-                    } else{
+                    } else {
                         aForBound = a;
                         a++;
                         b = 0;
@@ -97,6 +119,10 @@ public class Board {
                     }
                 }
             }
+        }
+
+        if (aForBound == 0 && bForBound == 0 && emptyCells[0][0] == null) {
+            return;
         }
 
         Random random = new Random();
@@ -122,7 +148,6 @@ public class Board {
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 if (cells[i][j].getNumber() == 0) return 1;
-                if (cells[i][j].getNumber() == 2048) return 0;
             }
         }
         return -1;
@@ -177,6 +202,7 @@ public class Board {
         }
         return -1;
     }
+
     public void moveLeft() {
         for (int i = 0; i < n; i++) {
             for (int j = 1; j < n; j++) {
@@ -187,9 +213,10 @@ public class Board {
             }
         }
     }
+
     public void moveRight() {
         for (int i = 0; i < n; i++) {
-            for (int j = n - 1; j>= 0; j--) {
+            for (int j = n - 1; j >= 0; j--) {
                 moveHorizontally(i, j, passDestination(i, j, 'r'), 1);
             }
             for (int j = 0; j < n; j++) {
@@ -197,6 +224,7 @@ public class Board {
             }
         }
     }
+
     public void moveUp() {
         for (int j = 0; j < n; j++) {
             for (int i = 1; i < n; i++) {
@@ -207,6 +235,7 @@ public class Board {
             }
         }
     }
+
     public void moveDown() {
         for (int j = 0; j < n; j++) {
             for (int i = n - 1; i >= 0; i--) {
@@ -217,9 +246,10 @@ public class Board {
             }
         }
     }
+
     private boolean isValidDesH(int i, int j, int des, int sign) {
         if (des + sign < n && des + sign >= 0) {
-            return cells[i][des +sign].getNumber() == cells[i][j].getNumber()
+            return cells[i][des + sign].getNumber() == cells[i][j].getNumber()
                     && !cells[i][des + sign].getModify()
                     && cells[i][des + sign].getNumber() != 0;
         }
@@ -229,7 +259,7 @@ public class Board {
     private void moveHorizontally(int i, int j, int des, int sign) {
         if (isValidDesH(i, j, des, sign)) {
             cells[i][j].adder(cells[i][des + sign]);
-            cells[i][des].setModify(true);
+            cells[i][des + sign].setModify(true);
         } else if (des != j) {
             cells[i][j].changeCell(cells[i][des]);
         }
@@ -247,24 +277,22 @@ public class Board {
     private void moveVertically(int i, int j, int des, int sign) {
         if (isValidDesV(i, j, des, sign)) {
             cells[i][j].adder(cells[des + sign][j]);
-            cells[des][j].setModify(true);
+            cells[des + sign][j].setModify(true);
         } else if (des != i) {
             cells[i][j].changeCell(cells[des][j]);
         }
     }
 
     private boolean haveSameNumberNearly(int i, int j) {
-        if (i < n - 1 && j < n - 1) {
-            if (cells[i +1][j].getNumber() == cells[i][j].getNumber()) return true;
-            if (cells[i][j +1].getNumber() == cells[i][j].getNumber()) return true;
-        }
+        if (i < n - 1 && cells[i + 1][j].getNumber() == cells[i][j].getNumber()) return true;
+        if (j < n - 1 && cells[i][j + 1].getNumber() == cells[i][j].getNumber()) return true;
         return false;
     }
 
     public boolean canNotMove() {
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
-                if (haveSameNumberNearly(i, j)) {
+                if (cells[i][j].getNumber() == 0 || haveSameNumberNearly(i, j)) {
                     return false;
                 }
             }
@@ -273,6 +301,7 @@ public class Board {
     }
 
     public void sumCellNumbersToScore() {
+        score = 0;
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 score += cells[i][j].getNumber();
