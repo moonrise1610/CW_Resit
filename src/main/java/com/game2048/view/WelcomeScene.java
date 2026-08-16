@@ -19,16 +19,23 @@ import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+/**
+ *View class responsible for rendering the welcome landing page,
+ *Displaying the title, animated mini preview grid, and navigation buttons.
+ */
 public class WelcomeScene {
 
+    /**
+     *Constructs and displays the welcome scene on the primary application stage.
+     *
+     * @param primaryStage The main JavaFX stage where the scene is displayed.
+     */
     public void show(Stage primaryStage) {
         Group root = new Group();
         Scene scene = new Scene(root, 900, 900, Color.rgb(250, 248, 239));
 
-        // Mini 2x2 Preview Board
         StackPane previewBoard = createMiniBoard();
 
-        // Smooth breathing animation on the mini preview board
         ScaleTransition pulse = new ScaleTransition(Duration.millis(1000), previewBoard);
         pulse.setFromX(1.0);
         pulse.setFromY(1.0);
@@ -38,12 +45,10 @@ public class WelcomeScene {
         pulse.setCycleCount(Animation.INDEFINITE);
         pulse.play();
 
-        // 2048 Title
         Text title = new Text("2048");
         title.setFont(Font.font("Arial", FontWeight.BOLD, 64));
         title.setFill(Color.rgb(119, 110, 101));
 
-        // Buttons
         Button playBtn = new Button("Play");
         styleButton(playBtn, "#8f7a66", 140, 48);
         playBtn.setOnAction(e -> MainBridge.restartToGame(primaryStage));
@@ -55,7 +60,6 @@ public class WelcomeScene {
         HBox buttonRow = new HBox(20, playBtn, quitBtn);
         buttonRow.setAlignment(Pos.CENTER);
 
-        // Vertical Alignment: Mini Board -> 2048 -> Buttons
         VBox layout = new VBox(25, previewBoard, title, buttonRow);
         layout.setAlignment(Pos.CENTER);
         layout.setPrefSize(900, 900);
@@ -67,19 +71,16 @@ public class WelcomeScene {
     }
 
     private StackPane createMiniBoard() {
-        // Board Background
         Rectangle boardBg = new Rectangle(180, 180);
         boardBg.setFill(Color.rgb(187, 173, 160));
         boardBg.setArcWidth(16);
         boardBg.setArcHeight(16);
 
-        // 2x2 Grid
         GridPane grid = new GridPane();
         grid.setHgap(8);
         grid.setVgap(8);
         grid.setAlignment(Pos.CENTER);
 
-        // Decorative 2x2 Preview Tiles
         grid.add(createMiniTile(2), 0, 0);
         grid.add(createMiniTile(4), 1, 0);
         grid.add(createMiniTile(8), 0, 1);

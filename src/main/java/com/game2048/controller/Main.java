@@ -9,6 +9,11 @@ import javafx.stage.Stage;
 
 import java.util.Scanner;
 
+/**
+ * Main entry point for the application.
+ * Launches the primary stage and initializes the WelcomeScene.
+ */
+
 public class Main extends Application {
     static final int WIDTH = 900;
     static final int HEIGHT = 900;

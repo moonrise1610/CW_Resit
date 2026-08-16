@@ -8,6 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Represents the game grid and core game logic, handling tile movements,
+ * merges, random tile generation, and win/loss state evaluations.
+ */
+
 public class Board {
     private static int n = 4;
     private static final int DISTANCE_BETWEEN_CELLS = 10;

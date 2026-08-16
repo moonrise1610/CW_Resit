@@ -9,6 +9,11 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
 
+/**
+ * Represents an individual cell on the board, managing its
+ * graphical representation, numerical value, animations, and color changes.
+ */
+
 public class Cell {
     private final Rectangle rectangle;
     private final Group root;

@@ -2,6 +2,10 @@ package com.game2048.model;
 
 import java.io.*;
 
+/**
+ * Manage game score persistence, including loading and saving.
+ * The high score to local binary storage.
+ */
 public final class ScoreManager {
     private static final String HIGH_SCORE_FILE = "highscore.dat";
     private static long highScore = 0;
@@ -12,10 +16,20 @@ public final class ScoreManager {
 
     private ScoreManager() {}
 
+    /**
+     * Retrieves the current highest recorded score.
+     *
+     * @return The high score.
+     */
     public static long getHighScore() {
         return highScore;
     }
 
+    /**
+     * Checks if the achieved score exceeds the record and persists it if higher.
+     *
+     * @param currentScore The score achieved in the current game session.
+     */
     public static void checkAndSetHighScore(long currentScore) {
         if (currentScore > highScore) {
             highScore = currentScore;
